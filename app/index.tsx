@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
+import { colors } from '../src/theme';
 
 export default function HomeScreen() {
   const [likes, setLikes] = useState(0);
@@ -27,21 +28,24 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
     fontSize: 32,
     fontWeight: 'bold',
+    color: colors.text,
   },
   name: {
     fontSize: 20,
     marginTop: 8,
+    color: colors.text,
   },
   likes: {
     fontSize: 18,
     marginTop: 24,
+    color: colors.text,
   },
   button: {
     minHeight: 44,
@@ -49,10 +53,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     marginTop: 12,
     borderRadius: 8,
-    backgroundColor: '#1d4ed8',
+    backgroundColor: colors.primary,
   },
   buttonText: {
-    color: '#fff',
+    color: colors.onPrimary,
     fontSize: 16,
   },
 });

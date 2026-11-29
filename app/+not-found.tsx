@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
+import { colors } from '../src/theme';
 
 export default function NotFoundScreen() {
   return (
@@ -16,13 +17,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 12,
+    backgroundColor: colors.background,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
   },
   link: {
-    color: '#1d4ed8',
+    color: colors.primary,
     fontSize: 16,
   },
 });

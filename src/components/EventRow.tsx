@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { FadeIn, FadeOut, LinearTransition, ZoomIn } from 'react-native-reanimated';
 import type { CampusEvent } from '../data/events';
+import { colors } from '../theme';
 
 type EventRowProps = {
   event: CampusEvent;
@@ -50,25 +51,26 @@ const styles = StyleSheet.create({
     minHeight: 44,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: colors.border,
     borderRadius: 8,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
   },
   cardPressed: {
-    backgroundColor: '#e0e7ff',
-    borderColor: '#1d4ed8',
+    backgroundColor: colors.pressed,
+    borderColor: colors.primary,
   },
   title: {
     fontSize: 18,
     fontWeight: 'bold',
+    color: colors.text,
   },
   info: {
     marginTop: 4,
-    color: '#6b7280',
+    color: colors.muted,
   },
   saved: {
     marginTop: 4,
-    color: '#1d4ed8',
+    color: colors.accent,
   },
   action: {
     minHeight: 44,
@@ -76,10 +78,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     marginLeft: 8,
     borderRadius: 8,
-    backgroundColor: '#1d4ed8',
+    backgroundColor: colors.primary,
   },
   actionText: {
-    color: '#fff',
+    color: colors.onPrimary,
     fontSize: 16,
     fontWeight: 'bold',
   },

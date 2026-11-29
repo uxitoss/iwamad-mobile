@@ -2,6 +2,8 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEvents } from '../../src/hooks/useEvents';
 import HolidayNote from '../../src/components/HolidayNote';
+import ChatPanel from '../../src/components/ChatPanel';
+import { colors } from '../../src/theme';
 
 export default function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -41,13 +43,18 @@ export default function EventScreen() {
   }
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.container}>
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+    >
       <Stack.Screen options={{ title: event.title }} />
       <Text style={styles.title}>{event.title}</Text>
       <Text>{event.date}</Text>
       <HolidayNote date={event.date} />
       <Text>{event.place}</Text>
       <Text>{event.seats} seats</Text>
+      <ChatPanel eventId={event.id} eventTitle={event.title} />
     </ScrollView>
   );
 }
@@ -56,7 +63,7 @@ const styles = StyleSheet.create({
   container: {
     padding: 16,
     gap: 8,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   center: {
     flex: 1,
@@ -75,10 +82,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     marginTop: 8,
     borderRadius: 8,
-    backgroundColor: '#1d4ed8',
+    backgroundColor: colors.primary,
   },
   buttonText: {
-    color: '#fff',
+    color: colors.onPrimary,
     fontSize: 16,
   },
 });

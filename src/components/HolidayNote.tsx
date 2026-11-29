@@ -1,5 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 import { useHolidays } from '../hooks/useHolidays';
+import { colors } from '../theme';
 
 type HolidayNoteProps = {
   date: string;
@@ -28,10 +29,10 @@ export default function HolidayNote({ date }: HolidayNoteProps) {
 
 const styles = StyleSheet.create({
   note: {
-    color: '#6b7280',
+    color: colors.muted,
   },
   holiday: {
-    color: '#1d4ed8',
+    color: colors.primary,
     fontWeight: 'bold',
   },
 });

@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import EventRow from '../../src/components/EventRow';
 import { useEvents } from '../../src/hooks/useEvents';
 import { useSavedIds } from '../../src/hooks/useSavedIds';
+import { colors } from '../../src/theme';
 
 export default function EventsScreen() {
   const [query, setQuery] = useState('');
@@ -72,7 +73,7 @@ export default function EventsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: colors.background,
   },
   content: {
     padding: 16,
@@ -94,22 +95,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     marginTop: 8,
     borderRadius: 8,
-    backgroundColor: '#1d4ed8',
+    backgroundColor: colors.primary,
   },
   buttonText: {
-    color: '#fff',
+    color: colors.onPrimary,
     fontSize: 16,
   },
   search: {
     minHeight: 44,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: colors.border,
     borderRadius: 8,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
   },
   hint: {
     marginVertical: 12,
-    color: '#6b7280',
+    color: colors.muted,
   },
 });
