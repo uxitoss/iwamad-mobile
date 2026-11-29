@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { radius } from '../src/theme';
 import type { Colors } from '../src/theme';
 import { useTheme } from '../src/context/ThemeContext';
@@ -53,6 +53,13 @@ export default function HomeScreen() {
           </Pressable>
         </Link>
       </View>
+
+      <Pressable
+        onPress={() => router.push('/account')}
+        style={({ pressed }) => [styles.accountButton, pressed && styles.likeButtonPressed]}
+      >
+        <Text style={styles.accountText}>Account</Text>
+      </Pressable>
     </View>
   );
 }
@@ -139,6 +146,21 @@ const makeStyles = (colors: Colors) =>
       justifyContent: 'flex-end',
       borderRadius: radius.card,
       overflow: 'hidden',
+    },
+    accountButton: {
+      minHeight: 52,
+      marginTop: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    accountText: {
+      fontSize: 17,
+      fontWeight: '500',
+      color: colors.text,
     },
     eventsText: {
       fontSize: 32,
