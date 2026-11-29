@@ -7,6 +7,8 @@ import { radius } from '../theme';
 import type { Colors } from '../theme';
 import { useTheme } from '../context/ThemeContext';
 import GradientFill from './GradientFill';
+import { router } from 'expo-router';
+import { useAuth } from '../context/AuthContext';
 
 type ChatPanelProps = {
   eventId: number;
@@ -17,6 +19,7 @@ export default function ChatPanel({ eventId, eventTitle }: ChatPanelProps) {
   const { colors } = useTheme();
   const styles = makeStyles(colors);
   const { messages, status } = useChat(eventId, eventTitle);
+  const { user } = useAuth();
   const [text, setText] = useState('');
   const isEmpty = text.trim() === '';
 
@@ -37,27 +40,36 @@ export default function ChatPanel({ eventId, eventTitle }: ChatPanelProps) {
   return (
     <View style={styles.panel}>
       <Text style={styles.heading}>Live chat</Text>
-      <View style={styles.composer}>
-        <TextInput
-          style={styles.input}
-          value={text}
-          onChangeText={setText}
-          placeholder="Write a message"
-          placeholderTextColor={colors.muted}
-          maxLength={200}
-          onSubmitEditing={handleSend}
-          returnKeyType="send"
-          submitBehavior="submit"
-        />
+      {user ? (
+        <View style={styles.composer}>
+          <TextInput
+            style={styles.input}
+            value={text}
+            onChangeText={setText}
+            placeholder="Write a message"
+            placeholderTextColor={colors.muted}
+            maxLength={200}
+            onSubmitEditing={handleSend}
+            returnKeyType="send"
+            submitBehavior="submit"
+          />
+          <Pressable
+            onPress={handleSend}
+            disabled={isEmpty}
+            style={[styles.button, isEmpty && styles.buttonDisabled]}
+          >
+            {!isEmpty && <GradientFill />}
+            <Text style={styles.buttonText}>Send</Text>
+          </Pressable>
+        </View>
+      ) : (
         <Pressable
-          onPress={handleSend}
-          disabled={isEmpty}
-          style={[styles.button, isEmpty && styles.buttonDisabled]}
+          onPress={() => router.push('/login')}
+          style={({ pressed }) => [styles.signInButton, pressed && styles.signInPressed]}
         >
-          {!isEmpty && <GradientFill />}
-          <Text style={styles.buttonText}>Send</Text>
+          <Text style={styles.signInText}>Sign in to chat</Text>
         </Pressable>
-      </View>
+      )}
 
       {status === 'connecting' && <Text style={styles.status}>Connecting</Text>}
       {status === 'error' && <Text style={styles.status}>Chat unavailable</Text>}
@@ -128,6 +140,21 @@ const makeStyles = (colors: Colors) =>
     },
     status: {
       color: colors.muted,
+    },
+    signInButton: {
+      minHeight: 48,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: radius.pill,
+      backgroundColor: colors.surfaceStrong,
+    },
+    signInPressed: {
+      opacity: 0.7,
+    },
+    signInText: {
+      color: colors.text,
+      fontSize: 16,
+      fontWeight: '500',
     },
     bubble: {
       maxWidth: '85%',
