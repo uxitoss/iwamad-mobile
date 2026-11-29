@@ -4,9 +4,15 @@ import { router } from 'expo-router';
 import EventRow from '../../src/components/EventRow';
 import { useEvents } from '../../src/hooks/useEvents';
 import { useSavedIds } from '../../src/hooks/useSavedIds';
-import { colors } from '../../src/theme';
+import { radius } from '../../src/theme';
+import type { Colors } from '../../src/theme';
+import { useTheme } from '../../src/context/ThemeContext';
+import GradientFill from '../../src/components/GradientFill';
+import ScreenBackground from '../../src/components/ScreenBackground';
 
 export default function EventsScreen() {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const [query, setQuery] = useState('');
   const { savedIds, toggleSaved } = useSavedIds();
   const { data, isPending, isError, error, refetch, isRefetching } = useEvents();
@@ -14,8 +20,9 @@ export default function EventsScreen() {
   if (isPending) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator />
-        <Text>Loading events</Text>
+        <ScreenBackground />
+        <ActivityIndicator color={colors.primary} />
+        <Text style={styles.plain}>Loading events</Text>
       </View>
     );
   }
@@ -23,9 +30,11 @@ export default function EventsScreen() {
   if (isError) {
     return (
       <View style={styles.center}>
+        <ScreenBackground />
         <Text style={styles.errorTitle}>Could not load events</Text>
-        <Text>{error.message}</Text>
+        <Text style={styles.plain}>{error.message}</Text>
         <Pressable onPress={() => refetch()} style={styles.button}>
+          <GradientFill />
           <Text style={styles.buttonText}>Try again</Text>
         </Pressable>
       </View>
@@ -38,6 +47,7 @@ export default function EventsScreen() {
 
   return (
     <View style={styles.container}>
+      <ScreenBackground />
       <FlatList
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.content}
@@ -50,6 +60,7 @@ export default function EventsScreen() {
               value={query}
               onChangeText={setQuery}
               placeholder="Search events"
+              placeholderTextColor={colors.muted}
             />
             <Text style={styles.hint}>Swipe or long-press an event to save it. Saved: {savedIds.length}</Text>
           </View>
@@ -64,53 +75,65 @@ export default function EventsScreen() {
             onToggleSaved={() => toggleSaved(item.id)}
           />
         )}
-        ListEmptyComponent={<Text>No events match</Text>}
+        ListEmptyComponent={<Text style={styles.plain}>No events match</Text>}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: 16,
-  },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    padding: 16,
-  },
-  errorTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  button: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-    marginTop: 8,
-    borderRadius: 8,
-    backgroundColor: colors.primary,
-  },
-  buttonText: {
-    color: colors.onPrimary,
-    fontSize: 16,
-  },
-  search: {
-    minHeight: 44,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    backgroundColor: colors.surface,
-  },
-  hint: {
-    marginVertical: 12,
-    color: colors.muted,
-  },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: 16,
+    },
+    center: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 10,
+      padding: 16,
+      backgroundColor: colors.background,
+    },
+    errorTitle: {
+      fontSize: 20,
+      fontWeight: '500',
+      color: colors.text,
+    },
+    button: {
+      minHeight: 44,
+      justifyContent: 'center',
+      paddingHorizontal: 24,
+      marginTop: 8,
+      borderRadius: radius.pill,
+      overflow: 'hidden',
+    },
+    buttonText: {
+      color: colors.onPrimary,
+      fontSize: 16,
+      fontWeight: '500',
+    },
+    search: {
+      minHeight: 52,
+      paddingHorizontal: 20,
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+      color: colors.text,
+      fontSize: 16,
+    },
+    hint: {
+      marginTop: 12,
+      marginBottom: 16,
+      marginLeft: 8,
+      fontSize: 13,
+      color: colors.muted,
+    },
+    plain: {
+      color: colors.text,
+    },
+  });

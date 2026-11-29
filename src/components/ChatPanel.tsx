@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useChat } from '../hooks/useChat';
-import { sendMessage } from '../lib/chat';
+import { DEVICE_ID, sendMessage } from '../lib/chat';
 import { askNotificationPermission } from '../lib/notifications';
-import { colors } from '../theme';
+import { radius } from '../theme';
+import type { Colors } from '../theme';
+import { useTheme } from '../context/ThemeContext';
+import GradientFill from './GradientFill';
 
 type ChatPanelProps = {
   eventId: number;
@@ -11,6 +14,8 @@ type ChatPanelProps = {
 };
 
 export default function ChatPanel({ eventId, eventTitle }: ChatPanelProps) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const { messages, status } = useChat(eventId, eventTitle);
   const [text, setText] = useState('');
   const isEmpty = text.trim() === '';
@@ -32,23 +37,27 @@ export default function ChatPanel({ eventId, eventTitle }: ChatPanelProps) {
   return (
     <View style={styles.panel}>
       <Text style={styles.heading}>Live chat</Text>
-      <TextInput
-        style={styles.input}
-        value={text}
-        onChangeText={setText}
-        placeholder="Write a message"
-        maxLength={200}
-        onSubmitEditing={handleSend}
-        returnKeyType="send"
-        submitBehavior="submit"
-      />
-      <Pressable
-        onPress={handleSend}
-        disabled={isEmpty}
-        style={[styles.button, isEmpty && styles.buttonDisabled]}
-      >
-        <Text style={styles.buttonText}>Send</Text>
-      </Pressable>
+      <View style={styles.composer}>
+        <TextInput
+          style={styles.input}
+          value={text}
+          onChangeText={setText}
+          placeholder="Write a message"
+          placeholderTextColor={colors.muted}
+          maxLength={200}
+          onSubmitEditing={handleSend}
+          returnKeyType="send"
+          submitBehavior="submit"
+        />
+        <Pressable
+          onPress={handleSend}
+          disabled={isEmpty}
+          style={[styles.button, isEmpty && styles.buttonDisabled]}
+        >
+          {!isEmpty && <GradientFill />}
+          <Text style={styles.buttonText}>Send</Text>
+        </Pressable>
+      </View>
 
       {status === 'connecting' && <Text style={styles.status}>Connecting</Text>}
       {status === 'error' && <Text style={styles.status}>Chat unavailable</Text>}
@@ -56,62 +65,97 @@ export default function ChatPanel({ eventId, eventTitle }: ChatPanelProps) {
         <Text style={styles.status}>No messages yet</Text>
       )}
 
-      {newestFirst.map((message) => (
-        <Text key={message.id} style={styles.message}>
-          <Text style={styles.author}>{message.author}</Text>: {message.text}
-        </Text>
-      ))}
+      {newestFirst.map((message) => {
+        const mine = message.deviceId === DEVICE_ID;
+        return (
+          <View key={message.id} style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
+            {mine && <GradientFill />}
+            <Text style={[styles.message, mine && styles.mineText]}>
+              <Text style={[styles.author, mine && styles.mineText]}>{message.author}</Text>: {message.text}
+            </Text>
+          </View>
+        );
+      })}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  panel: {
-    marginTop: 16,
-    padding: 16,
-    gap: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    backgroundColor: colors.surface,
-  },
-  heading: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: colors.text,
-  },
-  input: {
-    minHeight: 44,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    backgroundColor: colors.background,
-    color: colors.text,
-  },
-  button: {
-    minHeight: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 8,
-    backgroundColor: colors.primary,
-  },
-  buttonDisabled: {
-    backgroundColor: colors.disabled,
-  },
-  buttonText: {
-    color: colors.onPrimary,
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  status: {
-    color: colors.muted,
-  },
-  message: {
-    color: colors.text,
-  },
-  author: {
-    fontWeight: 'bold',
-    color: colors.primary,
-  },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    panel: {
+      marginTop: 8,
+      padding: 18,
+      gap: 10,
+      borderRadius: radius.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    heading: {
+      fontSize: 20,
+      fontWeight: '500',
+      color: colors.text,
+    },
+    composer: {
+      flexDirection: 'row',
+      gap: 8,
+    },
+    input: {
+      flex: 1,
+      minHeight: 48,
+      paddingHorizontal: 18,
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surfaceStrong,
+      color: colors.text,
+    },
+    button: {
+      minHeight: 48,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: 22,
+      borderRadius: radius.pill,
+      overflow: 'hidden',
+    },
+    buttonDisabled: {
+      backgroundColor: colors.disabled,
+    },
+    buttonText: {
+      color: colors.onPrimary,
+      fontSize: 16,
+      fontWeight: '500',
+    },
+    status: {
+      color: colors.muted,
+    },
+    bubble: {
+      maxWidth: '85%',
+      paddingHorizontal: 14,
+      paddingVertical: 9,
+      borderRadius: 18,
+    },
+    mine: {
+      alignSelf: 'flex-end',
+      borderBottomRightRadius: 6,
+      overflow: 'hidden',
+    },
+    theirs: {
+      alignSelf: 'flex-start',
+      borderBottomLeftRadius: 6,
+      backgroundColor: colors.surfaceStrong,
+    },
+    message: {
+      color: colors.text,
+    },
+    mineText: {
+      color: colors.onPrimary,
+    },
+    author: {
+      fontWeight: '600',
+      color: colors.accent,
+    },
+    plain: {
+      color: colors.text,
+    },
+  });
