@@ -18,8 +18,6 @@ function getGreeting() {
   return 'Good evening!';
 }
 
-const broken: number = 'text';
-
 export default function HomeScreen() {
   const { colors } = useTheme();
   const styles = makeStyles(colors);
