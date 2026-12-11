@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import EventRow from '../../src/components/EventRow';
+import { EventRow } from '../../src/components/EventRow';
 import { useEvents } from '../../src/hooks/useEvents';
 import { useSavedIds } from '../../src/hooks/useSavedIds';
 import { radius } from '../../src/theme';
@@ -9,6 +9,10 @@ import type { Colors } from '../../src/theme';
 import { useTheme } from '../../src/context/ThemeContext';
 import GradientFill from '../../src/components/GradientFill';
 import ScreenBackground from '../../src/components/ScreenBackground';
+
+function openEvent(id: number) {
+  router.push(`/events/${id}`);
+}
 
 export default function EventsScreen() {
   const { colors } = useTheme();
@@ -71,8 +75,8 @@ export default function EventsScreen() {
           <EventRow
             event={item}
             saved={savedIds.includes(item.id)}
-            onPress={() => router.push(`/events/${item.id}`)}
-            onToggleSaved={() => toggleSaved(item.id)}
+            onOpen={openEvent}
+            onToggleSaved={toggleSaved}
           />
         )}
         ListEmptyComponent={<Text style={styles.plain}>No events match</Text>}
